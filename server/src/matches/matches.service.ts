@@ -26,20 +26,16 @@ export class MatchesService implements OnModuleInit {
     const firstFinished =
       first.legalBalls >= 120 || first.wickets >= 10;
 
-    const secondStarted = second.legalBalls > 0 || second.wickets > 0;
+    const secondStarted =
+      second.legalBalls > 0 || second.wickets > 0;
 
-    // Recover a completed first innings if second innings has not started.
-    if (
-      firstFinished &&
-      !secondStarted
-    ) {
+    if (firstFinished && !secondStarted) {
       await this.prisma.match.update({
         where: { id: 'demo-t20' },
         data: { status: 'LIVE' },
       });
     }
 
-    // Recover a match where Australia has already reached the target.
     if (
       secondStarted &&
       (second.runs >= first.runs + 1 ||
@@ -54,9 +50,23 @@ export class MatchesService implements OnModuleInit {
   }
 
   async getAllMatches() {
-    return this.prisma.match.findMany({
+    const matches = await this.prisma.match.findMany({
       orderBy: { createdAt: 'desc' },
     });
+
+    return Promise.all(
+      matches.map(async match => {
+        const scoreboard =
+          match.status === 'UPCOMING'
+            ? null
+            : await this.getScoreboard(match.id);
+
+        return {
+          ...match,
+          scoreboard,
+        };
+      }),
+    );
   }
 
   private async calculateInnings(matchId: string, innings: number) {
@@ -108,7 +118,8 @@ export class MatchesService implements OnModuleInit {
 
     const target = first.runs + 1;
 
-    const chaseWon = second.runs >= target && firstFinished;
+    const chaseWon =
+      second.runs >= target && firstFinished;
 
     const secondFinished =
       second.legalBalls >= 120 || second.wickets >= 10;

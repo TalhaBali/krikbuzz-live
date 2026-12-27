@@ -8,6 +8,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+
 import { ChatService } from './chat.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
@@ -16,6 +17,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
+  // Send message to demo or database-backed match
   @Post()
   sendMessage(
     @Param('id') matchId: string,
@@ -29,8 +31,33 @@ export class ChatController {
     );
   }
 
+  // Get messages for demo or database-backed match
   @Get()
   getMessages(@Param('id') matchId: string) {
     return this.chatService.getMessages(matchId);
+  }
+
+  // Send message to external CricketData match
+  @Post('external')
+  sendExternalMessage(
+    @Param('id') externalMatchId: string,
+    @Body('text') text: string,
+    @Req() req: any,
+  ) {
+    return this.chatService.sendExternalMessage(
+      req.user.userId,
+      externalMatchId,
+      text,
+    );
+  }
+
+  // Get messages for external CricketData match
+  @Get('external')
+  getExternalMessages(
+    @Param('id') externalMatchId: string,
+  ) {
+    return this.chatService.getExternalMessages(
+      externalMatchId,
+    );
   }
 }

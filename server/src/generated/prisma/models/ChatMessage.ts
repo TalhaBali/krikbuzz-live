@@ -28,6 +28,7 @@ export type ChatMessageMinAggregateOutputType = {
   id: string | null
   userId: string | null
   matchId: string | null
+  externalMatchId: string | null
   text: string | null
   createdAt: Date | null
 }
@@ -36,6 +37,7 @@ export type ChatMessageMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   matchId: string | null
+  externalMatchId: string | null
   text: string | null
   createdAt: Date | null
 }
@@ -44,6 +46,7 @@ export type ChatMessageCountAggregateOutputType = {
   id: number
   userId: number
   matchId: number
+  externalMatchId: number
   text: number
   createdAt: number
   _all: number
@@ -54,6 +57,7 @@ export type ChatMessageMinAggregateInputType = {
   id?: true
   userId?: true
   matchId?: true
+  externalMatchId?: true
   text?: true
   createdAt?: true
 }
@@ -62,6 +66,7 @@ export type ChatMessageMaxAggregateInputType = {
   id?: true
   userId?: true
   matchId?: true
+  externalMatchId?: true
   text?: true
   createdAt?: true
 }
@@ -70,6 +75,7 @@ export type ChatMessageCountAggregateInputType = {
   id?: true
   userId?: true
   matchId?: true
+  externalMatchId?: true
   text?: true
   createdAt?: true
   _all?: true
@@ -150,7 +156,8 @@ export type ChatMessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type ChatMessageGroupByOutputType = {
   id: string
   userId: string
-  matchId: string
+  matchId: string | null
+  externalMatchId: string | null
   text: string
   createdAt: Date
   _count: ChatMessageCountAggregateOutputType | null
@@ -179,17 +186,19 @@ export type ChatMessageWhereInput = {
   NOT?: Prisma.ChatMessageWhereInput | Prisma.ChatMessageWhereInput[]
   id?: Prisma.StringFilter<"ChatMessage"> | string
   userId?: Prisma.StringFilter<"ChatMessage"> | string
-  matchId?: Prisma.StringFilter<"ChatMessage"> | string
+  matchId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
+  externalMatchId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   text?: Prisma.StringFilter<"ChatMessage"> | string
   createdAt?: Prisma.DateTimeFilter<"ChatMessage"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
+  match?: Prisma.XOR<Prisma.MatchNullableScalarRelationFilter, Prisma.MatchWhereInput> | null
 }
 
 export type ChatMessageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  matchId?: Prisma.SortOrder
+  matchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   text?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -202,17 +211,19 @@ export type ChatMessageWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ChatMessageWhereInput[]
   NOT?: Prisma.ChatMessageWhereInput | Prisma.ChatMessageWhereInput[]
   userId?: Prisma.StringFilter<"ChatMessage"> | string
-  matchId?: Prisma.StringFilter<"ChatMessage"> | string
+  matchId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
+  externalMatchId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   text?: Prisma.StringFilter<"ChatMessage"> | string
   createdAt?: Prisma.DateTimeFilter<"ChatMessage"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
+  match?: Prisma.XOR<Prisma.MatchNullableScalarRelationFilter, Prisma.MatchWhereInput> | null
 }, "id">
 
 export type ChatMessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  matchId?: Prisma.SortOrder
+  matchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   text?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ChatMessageCountOrderByAggregateInput
@@ -226,39 +237,44 @@ export type ChatMessageScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ChatMessageScalarWhereWithAggregatesInput | Prisma.ChatMessageScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
   userId?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
-  matchId?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
+  matchId?: Prisma.StringNullableWithAggregatesFilter<"ChatMessage"> | string | null
+  externalMatchId?: Prisma.StringNullableWithAggregatesFilter<"ChatMessage"> | string | null
   text?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ChatMessage"> | Date | string
 }
 
 export type ChatMessageCreateInput = {
   id?: string
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutChatMessagesInput
-  match: Prisma.MatchCreateNestedOneWithoutChatMessagesInput
+  match?: Prisma.MatchCreateNestedOneWithoutChatMessagesInput
 }
 
 export type ChatMessageUncheckedCreateInput = {
   id?: string
   userId: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
 }
 
 export type ChatMessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutChatMessagesNestedInput
-  match?: Prisma.MatchUpdateOneRequiredWithoutChatMessagesNestedInput
+  match?: Prisma.MatchUpdateOneWithoutChatMessagesNestedInput
 }
 
 export type ChatMessageUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -266,13 +282,15 @@ export type ChatMessageUncheckedUpdateInput = {
 export type ChatMessageCreateManyInput = {
   id?: string
   userId: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
 }
 
 export type ChatMessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -280,7 +298,8 @@ export type ChatMessageUpdateManyMutationInput = {
 export type ChatMessageUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -299,6 +318,7 @@ export type ChatMessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   matchId?: Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrder
   text?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -307,6 +327,7 @@ export type ChatMessageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   matchId?: Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrder
   text?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -315,6 +336,7 @@ export type ChatMessageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   matchId?: Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrder
   text?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -405,14 +427,16 @@ export type ChatMessageUncheckedUpdateManyWithoutMatchNestedInput = {
 
 export type ChatMessageCreateWithoutUserInput = {
   id?: string
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
-  match: Prisma.MatchCreateNestedOneWithoutChatMessagesInput
+  match?: Prisma.MatchCreateNestedOneWithoutChatMessagesInput
 }
 
 export type ChatMessageUncheckedCreateWithoutUserInput = {
   id?: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
 }
@@ -449,13 +473,15 @@ export type ChatMessageScalarWhereInput = {
   NOT?: Prisma.ChatMessageScalarWhereInput | Prisma.ChatMessageScalarWhereInput[]
   id?: Prisma.StringFilter<"ChatMessage"> | string
   userId?: Prisma.StringFilter<"ChatMessage"> | string
-  matchId?: Prisma.StringFilter<"ChatMessage"> | string
+  matchId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
+  externalMatchId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   text?: Prisma.StringFilter<"ChatMessage"> | string
   createdAt?: Prisma.DateTimeFilter<"ChatMessage"> | Date | string
 }
 
 export type ChatMessageCreateWithoutMatchInput = {
   id?: string
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutChatMessagesInput
@@ -464,6 +490,7 @@ export type ChatMessageCreateWithoutMatchInput = {
 export type ChatMessageUncheckedCreateWithoutMatchInput = {
   id?: string
   userId: string
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
 }
@@ -496,28 +523,32 @@ export type ChatMessageUpdateManyWithWhereWithoutMatchInput = {
 
 export type ChatMessageCreateManyUserInput = {
   id?: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
 }
 
 export type ChatMessageUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  match?: Prisma.MatchUpdateOneRequiredWithoutChatMessagesNestedInput
+  match?: Prisma.MatchUpdateOneWithoutChatMessagesNestedInput
 }
 
 export type ChatMessageUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ChatMessageUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -525,12 +556,14 @@ export type ChatMessageUncheckedUpdateManyWithoutUserInput = {
 export type ChatMessageCreateManyMatchInput = {
   id?: string
   userId: string
+  externalMatchId?: string | null
   text: string
   createdAt?: Date | string
 }
 
 export type ChatMessageUpdateWithoutMatchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutChatMessagesNestedInput
@@ -539,6 +572,7 @@ export type ChatMessageUpdateWithoutMatchInput = {
 export type ChatMessageUncheckedUpdateWithoutMatchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -546,6 +580,7 @@ export type ChatMessageUncheckedUpdateWithoutMatchInput = {
 export type ChatMessageUncheckedUpdateManyWithoutMatchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -556,64 +591,69 @@ export type ChatMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   text?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.ChatMessage$matchArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessage"]>
 
 export type ChatMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   text?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.ChatMessage$matchArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessage"]>
 
 export type ChatMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   text?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.ChatMessage$matchArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessage"]>
 
 export type ChatMessageSelectScalar = {
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   text?: boolean
   createdAt?: boolean
 }
 
-export type ChatMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "matchId" | "text" | "createdAt", ExtArgs["result"]["chatMessage"]>
+export type ChatMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "matchId" | "externalMatchId" | "text" | "createdAt", ExtArgs["result"]["chatMessage"]>
 export type ChatMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.ChatMessage$matchArgs<ExtArgs>
 }
 export type ChatMessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.ChatMessage$matchArgs<ExtArgs>
 }
 export type ChatMessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.ChatMessage$matchArgs<ExtArgs>
 }
 
 export type $ChatMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ChatMessage"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    match: Prisma.$MatchPayload<ExtArgs>
+    match: Prisma.$MatchPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    matchId: string
+    matchId: string | null
+    externalMatchId: string | null
     text: string
     createdAt: Date
   }, ExtArgs["result"]["chatMessage"]>
@@ -1011,7 +1051,7 @@ readonly fields: ChatMessageFieldRefs;
 export interface Prisma__ChatMessageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  match<T extends Prisma.MatchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MatchDefaultArgs<ExtArgs>>): Prisma.Prisma__MatchClient<runtime.Types.Result.GetResult<Prisma.$MatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  match<T extends Prisma.ChatMessage$matchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$matchArgs<ExtArgs>>): Prisma.Prisma__MatchClient<runtime.Types.Result.GetResult<Prisma.$MatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1044,6 +1084,7 @@ export interface ChatMessageFieldRefs {
   readonly id: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly userId: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly matchId: Prisma.FieldRef<"ChatMessage", 'String'>
+  readonly externalMatchId: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly text: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly createdAt: Prisma.FieldRef<"ChatMessage", 'DateTime'>
 }
@@ -1444,6 +1485,25 @@ export type ChatMessageDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many ChatMessages to delete.
    */
   limit?: number
+}
+
+/**
+ * ChatMessage.match
+ */
+export type ChatMessage$matchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Match
+   */
+  select?: Prisma.MatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Match
+   */
+  omit?: Prisma.MatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MatchInclude<ExtArgs> | null
+  where?: Prisma.MatchWhereInput
 }
 
 /**

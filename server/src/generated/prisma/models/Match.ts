@@ -397,6 +397,11 @@ export type MatchScalarRelationFilter = {
   isNot?: Prisma.MatchWhereInput
 }
 
+export type MatchNullableScalarRelationFilter = {
+  is?: Prisma.MatchWhereInput | null
+  isNot?: Prisma.MatchWhereInput | null
+}
+
 export type EnumMatchFormatFieldUpdateOperationsInput = {
   set?: $Enums.MatchFormat
 }
@@ -425,10 +430,12 @@ export type MatchCreateNestedOneWithoutPredictionsInput = {
   connect?: Prisma.MatchWhereUniqueInput
 }
 
-export type MatchUpdateOneRequiredWithoutPredictionsNestedInput = {
+export type MatchUpdateOneWithoutPredictionsNestedInput = {
   create?: Prisma.XOR<Prisma.MatchCreateWithoutPredictionsInput, Prisma.MatchUncheckedCreateWithoutPredictionsInput>
   connectOrCreate?: Prisma.MatchCreateOrConnectWithoutPredictionsInput
   upsert?: Prisma.MatchUpsertWithoutPredictionsInput
+  disconnect?: Prisma.MatchWhereInput | boolean
+  delete?: Prisma.MatchWhereInput | boolean
   connect?: Prisma.MatchWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.MatchUpdateToOneWithWhereWithoutPredictionsInput, Prisma.MatchUpdateWithoutPredictionsInput>, Prisma.MatchUncheckedUpdateWithoutPredictionsInput>
 }
@@ -439,10 +446,12 @@ export type MatchCreateNestedOneWithoutChatMessagesInput = {
   connect?: Prisma.MatchWhereUniqueInput
 }
 
-export type MatchUpdateOneRequiredWithoutChatMessagesNestedInput = {
+export type MatchUpdateOneWithoutChatMessagesNestedInput = {
   create?: Prisma.XOR<Prisma.MatchCreateWithoutChatMessagesInput, Prisma.MatchUncheckedCreateWithoutChatMessagesInput>
   connectOrCreate?: Prisma.MatchCreateOrConnectWithoutChatMessagesInput
   upsert?: Prisma.MatchUpsertWithoutChatMessagesInput
+  disconnect?: Prisma.MatchWhereInput | boolean
+  delete?: Prisma.MatchWhereInput | boolean
   connect?: Prisma.MatchWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.MatchUpdateToOneWithWhereWithoutChatMessagesInput, Prisma.MatchUpdateWithoutChatMessagesInput>, Prisma.MatchUncheckedUpdateWithoutChatMessagesInput>
 }

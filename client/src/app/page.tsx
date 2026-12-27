@@ -2,27 +2,17 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
+import Link from 'next/link';
 
 const API = 'http://localhost:3001';
-const MATCH_ID = 'demo-t20';
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
 
 interface InningsScore {
   runs: number;
   wickets: number;
-  legalBalls: number;
   overs: string;
-  runRate: number;
 }
 
 interface Scoreboard {
-  matchId: string;
   team: string;
   opponent: string;
   innings: number;
@@ -30,989 +20,555 @@ interface Scoreboard {
   runs: number;
   wickets: number;
   overs: string;
-  legalBalls: number;
-  runRate: number;
-  firstInnings?: InningsScore;
-  secondInnings?: InningsScore;
-  target?: number;
-  requiredRuns?: number;
+  firstInnings: InningsScore;
+  secondInnings: InningsScore;
+  winner: string | null;
+  result: string | null;
 }
 
-interface Ball {
+type MatchStatus = 'LIVE' | 'UPCOMING' | 'COMPLETED';
+
+interface Match {
   id: string;
-  seq: number;
-  innings: number;
-  over: number;
-  ballInOver: number;
-  batsman: string;
-  bowler: string;
-  totalRuns: number;
-  isWicket: boolean;
-  isLegal: boolean;
+  title: string;
+  teamA: string;
+  teamB: string;
+  format: string;
+  status: MatchStatus;
+  scoreboard?: Scoreboard;
+  externalScores?: {
+    inning: string;
+    runs: number;
+    wickets: number;
+    overs: string;
+  }[];
+  matchResult?: string;
+  source: 'local' | 'external';
+  venue?: string;
 }
 
-interface ChatMessage {
+interface CricketApiMatch {
   id: string;
-  text: string;
-  createdAt: string;
-  user: {
-    id: string;
-    name: string;
+  name: string;
+  matchType: string;
+  status: string;
+  venue?: string;
+  date?: string;
+  dateTimeGMT?: string;
+  teams: string[];
+  score?: {
+    r: number;
+    w: number;
+    o: number;
+    inning: string;
+  }[];
+  matchStarted: boolean;
+  matchEnded: boolean;
+}
+
+interface MatchSectionProps {
+  title: string;
+  subtitle: string;
+  matches: Match[];
+  emptyText: string;
+}
+
+function MatchCardContent({ match }: { match: Match }) {
+  const score = match.scoreboard;
+  const completed = match.status === 'COMPLETED';
+  const upcoming = match.status === 'UPCOMING';
+
+  const teamAScore =
+    match.source === 'external'
+      ? getTeamScore(match, match.teamA)
+      : score?.firstInnings;
+
+  const teamBScore =
+    match.source === 'external'
+      ? getTeamScore(match, match.teamB)
+      : score?.secondInnings;
+
+  return (
+    <>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <span className="text-xs font-bold tracking-wider text-slate-400">
+          {match.format} · {match.title}
+        </span>
+
+        <span
+          className={`rounded-full px-3 py-1 text-[10px] font-bold ${
+            match.status === 'LIVE'
+              ? 'bg-red-500/15 text-red-400'
+              : completed
+                ? 'bg-amber-500/15 text-amber-400'
+                : 'bg-blue-500/15 text-blue-400'
+          }`}
+        >
+          {match.status}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-bold text-white">{match.teamA}</span>
+
+          {teamAScore && (
+            <span className="text-sm font-bold text-white">
+              {teamAScore.runs}/{teamAScore.wickets}
+              <span className="ml-1 text-xs font-normal text-slate-400">
+                ({teamAScore.overs})
+              </span>
+            </span>
+          )}
+
+          {!match.source.includes('external') && score?.firstInnings && (
+            <span className="text-sm font-bold text-white">
+              {score.firstInnings.runs}/{score.firstInnings.wickets}
+              <span className="ml-1 text-xs font-normal text-slate-400">
+                ({score.firstInnings.overs})
+              </span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-bold text-white">{match.teamB}</span>
+
+          {teamBScore && (
+            <span className="text-sm font-bold text-white">
+              {teamBScore.runs}/{teamBScore.wickets}
+              <span className="ml-1 text-xs font-normal text-slate-400">
+                ({teamBScore.overs})
+              </span>
+            </span>
+          )}
+
+          {!match.source.includes('external') && score?.secondInnings && (
+            <span className="text-sm font-bold text-white">
+              {score.secondInnings.runs}/{score.secondInnings.wickets}
+              <span className="ml-1 text-xs font-normal text-slate-400">
+                ({score.secondInnings.overs})
+              </span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {match.venue && (
+        <p className="mt-3 text-xs text-slate-500">
+          {match.venue}
+        </p>
+      )}
+
+      <div className="mt-5 border-t border-white/10 pt-3">
+        {upcoming ? (
+          <p className="text-sm text-blue-300">
+            Match upcoming
+          </p>
+        ) : completed ? (
+          <p className="text-sm font-semibold text-amber-300">
+            {match.matchResult || score?.result || 'Match completed'}
+          </p>
+        ) : (
+          <p className="text-sm font-semibold text-emerald-400">
+            {match.externalScores?.length
+              ? match.externalScores.map(
+                  item =>
+                    `${item.inning}: ${item.runs}/${item.wickets} (${item.overs})`,
+                ).join(' · ')
+              : score
+                ? `${score.team}: ${score.runs}/${score.wickets} (${score.overs} overs)`
+                : 'Live match · View score'}
+          </p>
+        )}
+
+        {match.source === 'local' && (
+          <p className="mt-3 text-xs font-semibold text-slate-500">
+            VIEW MATCH CENTRE →
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
+
+function MatchCard({ match }: { match: Match }) {
+  const className =
+    'block rounded-2xl border border-white/10 bg-[#111c2c] p-5 transition hover:border-emerald-400/40 hover:bg-[#172538] cursor-pointer';
+
+  return (
+    <Link href={`/matches/${encodeURIComponent(match.id)}`} className={className}>
+      <MatchCardContent match={match} />
+    </Link>
+  );
+}
+
+
+function MatchSection({
+  title,
+  subtitle,
+  matches,
+  emptyText,
+}: MatchSectionProps) {
+  return (
+    <section className="mb-10">
+      <div className="mb-5">
+        <h2 className="text-xl font-extrabold text-white sm:text-2xl">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
+      </div>
+
+      {matches.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-7 text-center text-sm text-slate-500">
+          {emptyText}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {matches.map(match => (
+            <MatchCard key={`${match.source}-${match.id}`} match={match} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function getTeamScore(match: Match, teamName: string) {
+  if (!match.externalScores) return undefined;
+
+  const normalize = (value: string) =>
+    value.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  const target = normalize(teamName);
+
+  // First, find an exact team match.
+  const exactMatch = match.externalScores.find(score => {
+    const inningName = score.inning
+      .replace(/\s+inning\s+\d+/i, '')
+      .trim();
+
+    const inningTeams = inningName.split(',').map(name =>
+      normalize(name.trim()),
+    );
+
+    return inningTeams.length === 1 && inningTeams[0] === target;
+  });
+
+  if (exactMatch) return exactMatch;
+
+  // Fallback: use the remaining score only when
+  // exactly two innings scores exist and the other
+  // score is clearly identified as the opposing team.
+  if (match.externalScores.length === 2) {
+    const otherTeam = normalize(
+      teamName === match.teamA ? match.teamB : match.teamA,
+    );
+
+    const otherScore = match.externalScores.find(score => {
+      const inningName = score.inning
+        .replace(/\s+inning\s+\d+/i, '')
+        .trim();
+
+      const inningTeams = inningName.split(',').map(name =>
+        normalize(name.trim()),
+      );
+
+      return inningTeams.length === 1 && inningTeams[0] === otherTeam;
+    });
+
+    if (otherScore) {
+      return match.externalScores.find(score => score !== otherScore);
+    }
+  }
+
+  return undefined;
+}
+
+function convertExternalMatch(apiMatch: CricketApiMatch): Match {
+  const status: MatchStatus = apiMatch.matchEnded
+    ? 'COMPLETED'
+    : apiMatch.matchStarted
+      ? 'LIVE'
+      : 'UPCOMING';
+
+  return {
+    id: apiMatch.id,
+    title: apiMatch.name,
+    teamA: apiMatch.teams?.[0] || 'Team A',
+    teamB: apiMatch.teams?.[1] || 'Team B',
+    format: apiMatch.matchType?.toUpperCase() || 'CRICKET',
+    status,
+    source: 'external',
+    venue: apiMatch.venue,
+    matchResult: apiMatch.status,
+    externalScores: (apiMatch.score || []).map(item => ({
+      inning: item.inning,
+      runs: item.r,
+      wickets: item.w,
+      overs: String(item.o),
+    })),
   };
 }
 
-interface LeaderboardEntry {
-  userId: string;
-  name: string;
-  points: number;
-}
-
-type Bucket = 'ZERO_TO_FIVE' | 'SIX_TO_TEN' | 'ELEVEN_PLUS';
-
 export default function Home() {
-  const [score, setScore] = useState<Scoreboard | null>(null);
-  const [balls, setBalls] = useState<Ball[]>([]);
-  const [connected, setConnected] = useState(false);
+  const [localMatches, setLocalMatches] = useState<Match[]>([]);
+  const [externalMatches, setExternalMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [filter, setFilter] = useState('ALL');
 
-  const [email, setEmail] = useState('testuser@gmail.com');
-  const [password, setPassword] = useState('');
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState('');
-
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [chatText, setChatText] = useState('');
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-  const [bucket, setBucket] = useState<Bucket>('SIX_TO_TEN');
-
-  const [predictionMessage, setPredictionMessage] = useState('');
-  const [chatError, setChatError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const authHeaders = useCallback(() => ({
-    Authorization: `Bearer ${token}`,
-  }), [token]);
-
-  const loadLeaderboard = useCallback(async () => {
+  // Existing local demo matches and simulator data.
+  const loadLocalMatches = useCallback(async () => {
     try {
-      const response = await fetch(
-        `${API}/api/matches/${MATCH_ID}/leaderboard`,
+      setError('');
+
+      const response = await fetch(`${API}/api/matches`, {
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to fetch matches from server.');
+      }
+
+      const data: Omit<Match, 'source'>[] = await response.json();
+
+      const validMatches = data.filter(match => match.id !== 'demo');
+
+      const matchesWithScores = await Promise.all(
+        validMatches.map(async match => {
+          if (match.scoreboard) {
+            return { ...match, source: 'local' as const };
+          }
+
+          try {
+            const scoreResponse = await fetch(
+              `${API}/api/matches/${match.id}/scoreboard`,
+              { cache: 'no-store' },
+            );
+
+            if (!scoreResponse.ok) {
+              return { ...match, source: 'local' as const };
+            }
+
+            const scoreboard: Scoreboard = await scoreResponse.json();
+
+            return {
+              ...match,
+              scoreboard,
+              source: 'local' as const,
+            };
+          } catch {
+            return { ...match, source: 'local' as const };
+          }
+        }),
       );
 
-      if (response.ok) {
-        setLeaderboard(await response.json());
-      }
-    } catch {
-      // Keep the last available leaderboard.
+      setLocalMatches(matchesWithScores);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong while loading matches.',
+      );
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  const loadMessages = useCallback(async () => {
-    if (!token) return;
-
+  // Real cricket API. This is intentionally refreshed less often
+  // to protect the daily API request quota.
+  const loadExternalMatches = useCallback(async () => {
     try {
-      const response = await fetch(
-        `${API}/api/matches/${MATCH_ID}/chat`,
-        { headers: authHeaders() },
-      );
-
-      if (response.ok) {
-        const data: ChatMessage[] = await response.json();
-        setMessages(data.reverse());
-      }
-    } catch {
-      setChatError('Could not load chat messages.');
-    }
-  }, [token, authHeaders]);
-
-  const refreshScoreboard = useCallback(async () => {
-    try {
-      const response = await fetch(
-        `${API}/api/matches/${MATCH_ID}/scoreboard`,
-      );
+      const response = await fetch(`${API}/api/cricket/current`, {
+        cache: 'no-store',
+      });
 
       if (!response.ok) {
-        throw new Error('Scoreboard refresh failed.');
+        throw new Error('Cricket API request failed.');
       }
 
-      const data: Scoreboard = await response.json();
-      setScore(data);
-    } catch {
-      setError('Unable to refresh scoreboard.');
+      const result: {
+        matches: CricketApiMatch[];
+      } = await response.json();
+
+      const convertedMatches = (result.matches || []).map(
+        convertExternalMatch,
+      );
+
+      setExternalMatches(convertedMatches);
+    } catch (err) {
+      console.error('External cricket API error:', err);
     }
   }, []);
 
   useEffect(() => {
-    let active = true;
+    loadLocalMatches();
+    loadExternalMatches();
 
-    async function loadMatch() {
-      try {
-        const [scoreResponse, ballsResponse] = await Promise.all([
-          fetch(`${API}/api/matches/${MATCH_ID}/scoreboard`),
-          fetch(`${API}/api/matches/${MATCH_ID}/balls`),
-        ]);
+    // Local simulator data refreshes every 30 seconds.
+    const localInterval = setInterval(loadLocalMatches, 30000);
 
-        if (!scoreResponse.ok || !ballsResponse.ok) {
-          throw new Error('Unable to load match data.');
-        }
-
-        const scoreData: Scoreboard = await scoreResponse.json();
-        const ballData: Ball[] = await ballsResponse.json();
-
-        if (!active) return;
-
-        setScore(scoreData);
-        setBalls(ballData.slice(-12).reverse());
-      } catch (err) {
-        if (active) {
-          setError(
-            err instanceof Error ? err.message : 'Match unavailable.',
-          );
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    loadMatch();
-
-    const socket = io(API, {
-      path: '/ws',
-      query: { matchId: MATCH_ID },
-      reconnection: true,
-    });
-
-    socket.on('connect', () => {
-      setConnected(true);
-      refreshScoreboard();
-    });
-
-    socket.on('disconnect', () => setConnected(false));
-
-    socket.on('ball', async (event: { data: Ball }) => {
-      if (!active) return;
-
-      setBalls(previous => {
-        if (previous.some(ball => ball.seq === event.data.seq)) {
-          return previous;
-        }
-
-        return [event.data, ...previous].slice(0, 12);
-      });
-
-      await refreshScoreboard();
-    });
-
-    socket.on('chat:message', (message: ChatMessage) => {
-      if (!active) return;
-
-      setMessages(previous => {
-        if (previous.some(item => item.id === message.id)) {
-          return previous;
-        }
-
-        return [...previous, message].slice(-50);
-      });
-    });
+    // External API refreshes every 30 minutes to reduce quota usage.
+    const externalInterval = setInterval(
+      loadExternalMatches,
+      30 * 60 * 1000,
+    );
 
     return () => {
-      active = false;
-      socket.disconnect();
+      clearInterval(localInterval);
+      clearInterval(externalInterval);
     };
-  }, [refreshScoreboard]);
+  }, [loadLocalMatches, loadExternalMatches]);
 
-  useEffect(() => {
-    if (token) {
-      loadMessages();
-      loadLeaderboard();
-    }
-  }, [token, loadMessages, loadLeaderboard]);
+  const matches = [...externalMatches, ...localMatches];
 
-  async function login(e: React.FormEvent) {
-    e.preventDefault();
-
-    setBusy(true);
-    setError('');
-
-    try {
-      const response = await fetch(`${API}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed.');
-      }
-
-      setToken(data.token);
-      setUser(data.user);
-      setPassword('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function logout() {
-    setToken('');
-    setUser(null);
-    setMessages([]);
-    setChatError('');
-    setPredictionMessage('');
-  }
-
-  async function sendChat(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!chatText.trim() || !token) return;
-
-    setChatError('');
-    setBusy(true);
-
-    try {
-      const response = await fetch(
-        `${API}/api/matches/${MATCH_ID}/chat`,
-        {
-          method: 'POST',
-          headers: {
-            ...authHeaders(),
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ text: chatText.trim() }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Message failed.');
-      }
-
-      setMessages(previous => {
-        if (previous.some(item => item.id === data.id)) {
-          return previous;
-        }
-
-        return [...previous, data].slice(-50);
-      });
-
-      setChatText('');
-    } catch (err) {
-      setChatError(
-        err instanceof Error ? err.message : 'Message failed.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function submitPrediction() {
-    if (!token || !score) return;
-
-    const currentInnings = score.innings;
-    const latestBall = balls[0];
-
-    const latestOver =
-      latestBall && latestBall.innings === currentInnings
-        ? latestBall.over
-        : -1;
-
-    const targetOver = latestOver + 1;
-
-    setPredictionMessage('');
-    setBusy(true);
-
-    try {
-      const response = await fetch(
-        `${API}/api/matches/${MATCH_ID}/predictions`,
-        {
-          method: 'POST',
-          headers: {
-            ...authHeaders(),
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            innings: currentInnings,
-            over: targetOver,
-            bucket,
-          }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Prediction failed.');
-      }
-
-      setPredictionMessage(
-        `Prediction saved for over ${targetOver + 1}!`,
-      );
-
-      loadLeaderboard();
-    } catch (err) {
-      setPredictionMessage(
-        err instanceof Error ? err.message : 'Prediction failed.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#080d19] text-white">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-emerald-400 border-t-transparent" />
-          <p className="font-semibold tracking-wide">
-            LOADING KRIKBUZZ LIVE
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  const isSecondInnings = score?.innings === 2;
-  const isCompleted = score?.status === 'COMPLETED';
-
-  const firstInnings = score?.firstInnings;
-  const secondInnings = score?.secondInnings;
-
-  const battingTeam = score?.team ?? 'India';
-  const bowlingTeam = score?.opponent ?? 'Australia';
-
-  const target = score?.target ?? (
-    firstInnings ? firstInnings.runs + 1 : 0
+  const liveMatches = matches.filter(
+    match => match.status === 'LIVE',
   );
 
-  const requiredRuns = score?.requiredRuns ?? (
-    target > 0 ? Math.max(0, target - (score?.runs ?? 0)) : 0
+  const upcomingMatches = matches.filter(
+    match => match.status === 'UPCOMING',
   );
 
-  const latestBall = balls[0];
-  const latestOver =
-    latestBall && latestBall.innings === (score?.innings ?? 1)
-      ? latestBall.over
-      : -1;
+  const completedMatches = matches.filter(
+    match => match.status === 'COMPLETED',
+  );
 
-  const nextOver = latestOver + 2;
+  const visibleMatches =
+    filter === 'ALL'
+      ? matches
+      : matches.filter(match => match.status === filter);
 
   return (
     <main className="min-h-screen bg-[#080d19] text-white">
-
-      {/* HEADER */}
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#080d19]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
-
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400 text-xl font-black text-slate-950">
+      <header className="border-b border-white/10 bg-[#0b1422]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-300 text-xl font-black text-[#08111d]">
               K
-            </div>
+            </span>
 
-            <div>
-              <h1 className="text-lg font-black tracking-wider">
+            <span>
+              <span className="block text-lg font-black tracking-wide">
                 KRIKBUZZ <span className="text-emerald-400">LIVE</span>
-              </h1>
-              <p className="text-[10px] tracking-[0.25em] text-slate-500">
-                THE GAME. THE MOMENT.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs">
-              <span className={`h-2 w-2 rounded-full ${
-                connected
-                  ? 'animate-pulse bg-emerald-400'
-                  : 'bg-red-400'
-              }`} />
-              {connected ? 'LIVE' : 'CONNECTING'}
-            </div>
-
-            {user ? (
-              <button
-                onClick={logout}
-                className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/10"
-              >
-                {user.name} · Logout
-              </button>
-            ) : (
-              <span className="hidden text-xs text-slate-400 sm:block">
-                Guest viewer
               </span>
-            )}
-          </div>
+
+              <span className="text-[9px] font-bold tracking-[0.25em] text-slate-500">
+                THE GAME. THE MOMENT.
+              </span>
+            </span>
+          </Link>
+
+          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-400">
+            ● MATCH CENTRE
+          </span>
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-4 py-7 md:px-8 md:py-10">
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:py-14">
+        {/* Hero section */}
+        <section className="mb-10">
+          <p className="mb-3 text-xs font-bold tracking-[0.25em] text-emerald-400">
+            WELCOME TO KRIKBUZZ LIVE
+          </p>
 
-        {error && (
-          <div className="mb-5 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-300">
-            {error}
-          </div>
-        )}
-
-        {/* MATCH TITLE */}
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-emerald-400">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-              T20 INTERNATIONAL · LIVE DEMO
-            </div>
-
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
-              India <span className="text-slate-600">vs</span> Australia
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Krikbuzz Stadium · Match Centre
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-            <p className="text-[10px] font-bold tracking-widest text-slate-500">
-              MATCH STATUS
-            </p>
-
-            <p className={`mt-1 font-bold ${
-              isCompleted ? 'text-amber-300' : 'text-emerald-400'
-            }`}>
-              ● {isCompleted ? 'COMPLETED' : 'IN PROGRESS'}
-            </p>
-          </div>
-        </div>
-
-        {/* MAIN SCOREBOARD */}
-        <section className="relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-gradient-to-br from-[#102a2b] via-[#10202b] to-[#10182b] p-6 shadow-2xl shadow-emerald-950/20 sm:p-9">
-
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
-
-          <div className="relative">
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="rounded-full bg-red-500/15 px-3 py-1.5 text-xs font-black tracking-widest text-red-300">
-                ● {isCompleted ? 'FINAL SCORE' : 'LIVE SCORE'}
-              </span>
-
-              <span className="text-xs text-slate-400">
-                {score?.innings === 2 ? '2nd Innings' : '1st Innings'}
-              </span>
-            </div>
-
-            <div className="mt-8 grid gap-8 md:grid-cols-[1fr_auto_1fr] md:items-center">
-
-              {/* CURRENT BATTING TEAM */}
-              <div>
-                <div className="flex items-center gap-3">
-                  <span className="text-4xl">
-                    {battingTeam === 'India' ? '🇮🇳' : '🇦🇺'}
-                  </span>
-
-                  <span className="text-sm font-bold tracking-widest text-slate-300">
-                    {battingTeam.toUpperCase()}
-                  </span>
-                </div>
-
-                <div className="mt-3 text-5xl font-black tracking-tight sm:text-7xl">
-                  {score?.runs ?? 0}
-                  <span className="text-emerald-400">
-                    /{score?.wickets ?? 0}
-                  </span>
-                </div>
-
-                <p className="mt-3 text-sm text-slate-400">
-                  Overs{' '}
-                  <span className="font-bold text-white">
-                    {score?.overs ?? '0.0'}
-                  </span>
-                </p>
-              </div>
-
-              <div className="hidden h-24 w-px bg-white/10 md:block" />
-
-              {/* OPPONENT */}
-              <div className="md:text-right">
-                <div className="flex items-center gap-3 md:justify-end">
-                  <span className="text-4xl">
-                    {bowlingTeam === 'India' ? '🇮🇳' : '🇦🇺'}
-                  </span>
-
-                  <span className="text-sm font-bold tracking-widest text-slate-300">
-                    {bowlingTeam.toUpperCase()}
-                  </span>
-                </div>
-
-                {isSecondInnings ? (
-                  <>
-                    <p className="mt-5 text-2xl font-black text-slate-200">
-                      {firstInnings?.runs ?? 0}/
-                      {firstInnings?.wickets ?? 0}
-                    </p>
-                    <p className="mt-2 text-sm text-slate-400">
-                      First innings score
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="mt-5 text-2xl font-black text-slate-300">
-                      Yet to bat
-                    </p>
-                    <p className="mt-2 text-sm text-slate-500">
-                      Second innings
-                    </p>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* TARGET INFORMATION */}
-            {isSecondInnings && (
-              <div className="mt-7 grid gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4 sm:grid-cols-3">
-                <div>
-                  <p className="text-xs text-slate-400">TARGET</p>
-                  <p className="mt-1 text-2xl font-black text-emerald-300">
-                    {target}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-slate-400">RUNS REQUIRED</p>
-                  <p className="mt-1 text-2xl font-black">
-                    {requiredRuns}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-slate-400">TO WIN</p>
-                  <p className="mt-1 text-2xl font-black">
-                    {requiredRuns === 0 ? 'Target reached' : `${requiredRuns} runs`}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* MATCH STATISTICS */}
-            <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
-
-              <div>
-                <p className="text-[10px] font-bold tracking-widest text-slate-500">
-                  RUN RATE
-                </p>
-                <p className="mt-2 text-2xl font-black">
-                  {score?.runRate?.toFixed(2) ?? '0.00'}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-bold tracking-widest text-slate-500">
-                  LEGAL BALLS
-                </p>
-                <p className="mt-2 text-2xl font-black">
-                  {score?.legalBalls ?? 0}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-bold tracking-widest text-slate-500">
-                  FORMAT
-                </p>
-                <p className="mt-2 text-2xl font-black">T20</p>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* FIRST INNINGS SUMMARY */}
-        {firstInnings && (
-          <section className="mt-5 rounded-2xl border border-white/10 bg-[#101827] p-5">
-            <p className="text-xs font-bold tracking-widest text-slate-400">
-              FIRST INNINGS SUMMARY
-            </p>
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-lg font-bold">
-                  {isSecondInnings ? bowlingTeam : battingTeam}
-                </p>
-                <p className="mt-1 text-sm text-slate-400">
-                  {firstInnings.overs} overs
-                </p>
-              </div>
-
-              <p className="text-3xl font-black">
-                {firstInnings.runs}/{firstInnings.wickets}
-              </p>
-            </div>
-
-            {secondInnings && (
-              <div className="mt-4 border-t border-white/10 pt-4">
-                <div className="flex justify-between gap-3">
-                  <div>
-                    <p className="font-bold">
-                      {isSecondInnings ? battingTeam : bowlingTeam}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-400">
-                      {secondInnings.overs} overs
-                    </p>
-                  </div>
-
-                  <p className="text-2xl font-black">
-                    {secondInnings.runs}/{secondInnings.wickets}
-                  </p>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* LIVE FEED AND FAN CHALLENGE */}
-        <div className="mt-7 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-
-          {/* BALL FEED */}
-          <section className="rounded-2xl border border-white/10 bg-[#101827] p-5 sm:p-6">
-
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold tracking-widest text-emerald-400">
-                  LIVE FEED
-                </p>
-                <h3 className="mt-1 text-xl font-extrabold">
-                  Ball-by-ball
-                </h3>
-              </div>
-
-              <span className="rounded-lg bg-white/5 px-3 py-2 text-xs text-slate-400">
-                Latest 12
-              </span>
-            </div>
-
-            <div className="space-y-2">
-              {balls.length === 0 ? (
-                <p className="py-8 text-center text-sm text-slate-500">
-                  Waiting for deliveries...
-                </p>
-              ) : (
-                balls.map(ball => (
-                  <div
-                    key={ball.id}
-                    className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.025] px-4 py-3 transition hover:bg-white/[0.06]"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold">
-                        {ball.innings === 1 ? '1st' : '2nd'} Innings · Over{' '}
-                        {ball.over + 1}.{ball.ballInOver}
-                      </p>
-
-                      <p className="mt-1 truncate text-xs text-slate-500">
-                        {ball.batsman} · {ball.bowler}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-2 text-sm font-black ${
-                          ball.isWicket
-                            ? 'bg-red-500 text-white'
-                            : ball.totalRuns === 6
-                              ? 'bg-purple-500 text-white'
-                              : ball.totalRuns === 4
-                                ? 'bg-emerald-400 text-slate-950'
-                                : 'bg-slate-700 text-white'
-                        }`}
-                      >
-                        {ball.isWicket ? 'W' : ball.totalRuns}
-                      </span>
-
-                      <span className="hidden text-[10px] text-slate-600 sm:block">
-                        #{ball.seq}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-
-          {/* PREDICTIONS */}
-          <div className="space-y-6">
-
-            <section className="rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-[#122c2b] to-[#101827] p-5 sm:p-6">
-
-              <p className="text-xs font-bold tracking-widest text-emerald-400">
-                FAN CHALLENGE
-              </p>
-
-              <h3 className="mt-1 text-xl font-extrabold">
-                Predict the over
-              </h3>
-
-              <p className="mt-2 text-sm text-slate-400">
-                How many runs will {battingTeam} score in the next over?
-              </p>
-
-              <div className="mt-5 grid grid-cols-3 gap-2">
-                {([
-                  ['ZERO_TO_FIVE', '0–5', 'Low'],
-                  ['SIX_TO_TEN', '6–10', 'Medium'],
-                  ['ELEVEN_PLUS', '11+', 'High'],
-                ] as [Bucket, string, string][]).map(
-                  ([value, label, sub]) => (
-                    <button
-                      key={value}
-                      onClick={() => setBucket(value)}
-                      className={`rounded-xl border p-3 text-center transition ${
-                        bucket === value
-                          ? 'border-emerald-400 bg-emerald-400/15 text-emerald-300'
-                          : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/30'
-                      }`}
-                    >
-                      <span className="block text-lg font-black">
-                        {label}
-                      </span>
-                      <span className="mt-1 block text-[10px]">
-                        {sub}
-                      </span>
-                    </button>
-                  ),
-                )}
-              </div>
-
-              <button
-                disabled={busy || isCompleted}
-                onClick={() => {
-                  if (!token) {
-                    document.getElementById('login-section')?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'center',
-                    });
-                    return;
-                  }
-
-                  submitPrediction();
-                }}
-                className="mt-4 w-full rounded-xl bg-emerald-400 py-3 font-extrabold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-50"
-              >
-                {isCompleted
-                  ? 'Match completed'
-                  : !token
-                    ? 'Login to predict'
-                    : busy
-                      ? 'Submitting...'
-                      : 'Submit prediction'}
-              </button>
-
-              {predictionMessage && (
-                <p className="mt-3 text-center text-xs text-emerald-300">
-                  {predictionMessage}
-                </p>
-              )}
-
-              <p className="mt-3 text-center text-[11px] text-slate-500">
-                Exact: 10 pts · Adjacent: 3 pts · Wrong: 0 pts
-              </p>
-
-              {token && !isCompleted && (
-                <p className="mt-2 text-center text-[11px] text-slate-500">
-                  Prediction for next over: {nextOver}
-                </p>
-              )}
-            </section>
-
-            {/* LEADERBOARD */}
-            <section className="rounded-2xl border border-white/10 bg-[#101827] p-5 sm:p-6">
-
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold tracking-widest text-amber-400">
-                    TOP FANS
-                  </p>
-                  <h3 className="mt-1 text-xl font-extrabold">
-                    Leaderboard
-                  </h3>
-                </div>
-
-                <button
-                  onClick={loadLeaderboard}
-                  className="text-xs text-slate-400 hover:text-white"
-                >
-                  Refresh ↻
-                </button>
-              </div>
-
-              {leaderboard.length === 0 ? (
-                <p className="py-5 text-center text-sm text-slate-500">
-                  No points yet. Be the first!
-                </p>
-              ) : (
-                leaderboard.map((entry, index) => (
-                  <div
-                    key={entry.userId}
-                    className="flex items-center justify-between border-b border-white/5 py-3 last:border-0"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-sm font-black text-amber-300">
-                        {index + 1}
-                      </span>
-
-                      <span className="text-sm font-semibold">
-                        {entry.name}
-                      </span>
-                    </div>
-
-                    <span className="font-black text-emerald-400">
-                      {entry.points} pts
-                    </span>
-                  </div>
-                ))
-              )}
-            </section>
-          </div>
-        </div>
-
-        {/* CHAT */}
-        <section className="mt-7 rounded-2xl border border-white/10 bg-[#101827] p-5 sm:p-6">
-
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-bold tracking-widest text-sky-400">
-                COMMUNITY
-              </p>
-              <h3 className="mt-1 text-xl font-extrabold">
-                Fan zone · Live chat
-              </h3>
-            </div>
-
-            <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-300">
-              Real-time
+          <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-5xl">
+            Cricket lives here.
+            <span className="block text-emerald-400">
+              Every match. Every moment.
             </span>
-          </div>
+          </h1>
 
-          <div className="mb-4 max-h-72 min-h-32 space-y-3 overflow-y-auto rounded-xl bg-[#080d19] p-4">
-
-            {messages.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-500">
-                No messages yet. Start the conversation!
-              </p>
-            ) : (
-              messages.map(message => (
-                <div key={message.id} className="flex gap-3">
-
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-400/15 text-xs font-black text-sky-300">
-                    {message.user.name.slice(0, 1).toUpperCase()}
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-sky-300">
-                        {message.user.name}
-                      </span>
-
-                      <span className="text-[10px] text-slate-600">
-                        {new Date(message.createdAt).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 break-words text-sm text-slate-300">
-                      {message.text}
-                    </p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          {chatError && (
-            <p className="mb-3 text-xs text-red-400">
-              {chatError}
-            </p>
-          )}
-
-          {user ? (
-            <form onSubmit={sendChat} className="flex gap-2">
-              <input
-                value={chatText}
-                onChange={e => setChatText(e.target.value)}
-                maxLength={500}
-                placeholder="Share your thoughts about the match..."
-                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm outline-none placeholder:text-slate-600 focus:border-emerald-400/60"
-              />
-
-              <button
-                disabled={busy || !chatText.trim()}
-                className="rounded-xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300 disabled:opacity-40"
-              >
-                Send
-              </button>
-            </form>
-          ) : (
-            <p className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-center text-sm text-slate-400">
-              Login below to join the live conversation and make predictions.
-            </p>
-          )}
+          <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
+            Follow live scores, check upcoming fixtures and revisit completed
+            matches — all in one place.
+          </p>
         </section>
 
-        {/* LOGIN */}
-        {!user && (
-          <section
-            id="login-section"
-            className="mx-auto mt-7 max-w-lg rounded-2xl border border-white/10 bg-[#101827] p-6"
-          >
-            <p className="text-xs font-bold tracking-widest text-emerald-400">
-              JOIN THE ACTION
-            </p>
+        {/* Match filters */}
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-lg font-extrabold">All Matches</h2>
 
-            <h3 className="mt-1 text-xl font-extrabold">
-              Login to Krikbuzz
-            </h3>
-
-            <form onSubmit={login} className="mt-5 space-y-3">
-
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="Email address"
-                className="w-full rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm outline-none focus:border-emerald-400/60"
-              />
-
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="Password"
-                className="w-full rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm outline-none focus:border-emerald-400/60"
-              />
-
+          <div className="flex flex-wrap gap-2">
+            {['ALL', 'LIVE', 'UPCOMING', 'COMPLETED'].map(item => (
               <button
-                disabled={busy}
-                className="w-full rounded-xl bg-emerald-400 py-3 font-extrabold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
+                key={item}
+                onClick={() => setFilter(item)}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+                  filter === item
+                    ? 'bg-emerald-400 text-[#08111d]'
+                    : 'border border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                }`}
               >
-                {busy ? 'Please wait...' : 'Login'}
+                {item === 'COMPLETED' ? 'RESULTS' : item}
               </button>
-            </form>
+            ))}
+          </div>
+        </div>
 
-            <p className="mt-3 text-center text-xs text-slate-500">
-              Use your existing Krikbuzz account.
-            </p>
-          </section>
+        {loading ? (
+          <div className="flex min-h-52 items-center justify-center">
+            <div className="text-center">
+              <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-emerald-400 border-t-transparent" />
+              <p className="text-sm text-slate-400">
+                Loading matches...
+              </p>
+            </div>
+          </div>
+        ) : error && localMatches.length === 0 ? (
+          <div className="rounded-2xl border border-red-400/20 bg-red-400/10 p-6 text-center">
+            <p className="font-semibold text-red-300">{error}</p>
+
+            <button
+              onClick={loadLocalMatches}
+              className="mt-4 rounded-lg bg-red-400 px-5 py-2 text-sm font-bold text-[#08111d]"
+            >
+              Try again
+            </button>
+          </div>
+        ) : filter === 'ALL' ? (
+          <>
+            <MatchSection
+              title="🔴 Live Matches"
+              subtitle="Follow the action as it happens."
+              matches={liveMatches}
+              emptyText="No live matches at the moment."
+            />
+
+            <MatchSection
+              title="Upcoming Matches"
+              subtitle="Matches scheduled to begin."
+              matches={upcomingMatches}
+              emptyText="No upcoming matches available."
+            />
+
+            <MatchSection
+              title="Recent Results"
+              subtitle="Completed matches and final scores."
+              matches={completedMatches}
+              emptyText="No completed matches available."
+            />
+          </>
+        ) : (
+          <MatchSection
+            title={
+              filter === 'LIVE'
+                ? 'Live Matches'
+                : filter === 'UPCOMING'
+                  ? 'Upcoming Matches'
+                  : 'Recent Results'
+            }
+            subtitle="Select a match to open its match centre."
+            matches={visibleMatches}
+            emptyText="No matches found in this category."
+          />
         )}
 
-        <footer className="py-8 text-center text-xs text-slate-600">
-          KRIKBUZZ LIVE · Built for cricket fans · Live demo environment
+        <footer className="mt-14 border-t border-white/10 py-7 text-center text-xs text-slate-600">
+          KRIKBUZZ LIVE · THE GAME. THE MOMENT.
         </footer>
-
       </div>
     </main>
   );

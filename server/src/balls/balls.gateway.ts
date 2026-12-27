@@ -41,4 +41,11 @@ export class BallsGateway
       data: ball,
     });
   }
+  broadcastCommentary(matchId: string, ball: any) {
+    this.server.to(`match:${matchId}`).emit('commentary', {
+      type: 'commentary',
+      seq: ball.seq,
+      data: ball,
+    });
+  }
 }

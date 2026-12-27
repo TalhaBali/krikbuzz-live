@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Post,
@@ -39,7 +40,11 @@ export class PredictionsController {
       bucket: string;
     },
   ) {
-    const validBuckets = ['ZERO_TO_FIVE', 'SIX_TO_TEN', 'ELEVEN_PLUS'];
+    const validBuckets = [
+      'ZERO_TO_FIVE',
+      'SIX_TO_TEN',
+      'ELEVEN_PLUS',
+    ];
 
     if (!validBuckets.includes(body.bucket)) {
       throw new BadRequestException('Invalid prediction bucket');
@@ -57,7 +62,10 @@ export class PredictionsController {
       matchId,
       body.innings,
       body.over,
-      body.bucket as 'ZERO_TO_FIVE' | 'SIX_TO_TEN' | 'ELEVEN_PLUS',
+      body.bucket as
+        | 'ZERO_TO_FIVE'
+        | 'SIX_TO_TEN'
+        | 'ELEVEN_PLUS',
     );
   }
 

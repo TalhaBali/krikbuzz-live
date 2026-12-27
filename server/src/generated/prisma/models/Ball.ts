@@ -61,6 +61,7 @@ export type BallMinAggregateOutputType = {
   isWicket: boolean | null
   wicketType: string | null
   isLegal: boolean | null
+  commentary: string | null
   createdAt: Date | null
 }
 
@@ -79,6 +80,7 @@ export type BallMaxAggregateOutputType = {
   isWicket: boolean | null
   wicketType: string | null
   isLegal: boolean | null
+  commentary: string | null
   createdAt: Date | null
 }
 
@@ -97,6 +99,7 @@ export type BallCountAggregateOutputType = {
   isWicket: number
   wicketType: number
   isLegal: number
+  commentary: number
   createdAt: number
   _all: number
 }
@@ -137,6 +140,7 @@ export type BallMinAggregateInputType = {
   isWicket?: true
   wicketType?: true
   isLegal?: true
+  commentary?: true
   createdAt?: true
 }
 
@@ -155,6 +159,7 @@ export type BallMaxAggregateInputType = {
   isWicket?: true
   wicketType?: true
   isLegal?: true
+  commentary?: true
   createdAt?: true
 }
 
@@ -173,6 +178,7 @@ export type BallCountAggregateInputType = {
   isWicket?: true
   wicketType?: true
   isLegal?: true
+  commentary?: true
   createdAt?: true
   _all?: true
 }
@@ -278,6 +284,7 @@ export type BallGroupByOutputType = {
   isWicket: boolean
   wicketType: string | null
   isLegal: boolean
+  commentary: string | null
   createdAt: Date
   _count: BallCountAggregateOutputType | null
   _avg: BallAvgAggregateOutputType | null
@@ -319,6 +326,7 @@ export type BallWhereInput = {
   isWicket?: Prisma.BoolFilter<"Ball"> | boolean
   wicketType?: Prisma.StringNullableFilter<"Ball"> | string | null
   isLegal?: Prisma.BoolFilter<"Ball"> | boolean
+  commentary?: Prisma.StringNullableFilter<"Ball"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Ball"> | Date | string
   match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
 }
@@ -338,6 +346,7 @@ export type BallOrderByWithRelationInput = {
   isWicket?: Prisma.SortOrder
   wicketType?: Prisma.SortOrderInput | Prisma.SortOrder
   isLegal?: Prisma.SortOrder
+  commentary?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   match?: Prisma.MatchOrderByWithRelationInput
 }
@@ -361,6 +370,7 @@ export type BallWhereUniqueInput = Prisma.AtLeast<{
   isWicket?: Prisma.BoolFilter<"Ball"> | boolean
   wicketType?: Prisma.StringNullableFilter<"Ball"> | string | null
   isLegal?: Prisma.BoolFilter<"Ball"> | boolean
+  commentary?: Prisma.StringNullableFilter<"Ball"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Ball"> | Date | string
   match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
 }, "id" | "matchId_seq">
@@ -380,6 +390,7 @@ export type BallOrderByWithAggregationInput = {
   isWicket?: Prisma.SortOrder
   wicketType?: Prisma.SortOrderInput | Prisma.SortOrder
   isLegal?: Prisma.SortOrder
+  commentary?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.BallCountOrderByAggregateInput
   _avg?: Prisma.BallAvgOrderByAggregateInput
@@ -406,6 +417,7 @@ export type BallScalarWhereWithAggregatesInput = {
   isWicket?: Prisma.BoolWithAggregatesFilter<"Ball"> | boolean
   wicketType?: Prisma.StringNullableWithAggregatesFilter<"Ball"> | string | null
   isLegal?: Prisma.BoolWithAggregatesFilter<"Ball"> | boolean
+  commentary?: Prisma.StringNullableWithAggregatesFilter<"Ball"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Ball"> | Date | string
 }
 
@@ -423,6 +435,7 @@ export type BallCreateInput = {
   isWicket?: boolean
   wicketType?: string | null
   isLegal?: boolean
+  commentary?: string | null
   createdAt?: Date | string
   match: Prisma.MatchCreateNestedOneWithoutBallsInput
 }
@@ -442,6 +455,7 @@ export type BallUncheckedCreateInput = {
   isWicket?: boolean
   wicketType?: string | null
   isLegal?: boolean
+  commentary?: string | null
   createdAt?: Date | string
 }
 
@@ -459,6 +473,7 @@ export type BallUpdateInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   match?: Prisma.MatchUpdateOneRequiredWithoutBallsNestedInput
 }
@@ -478,6 +493,7 @@ export type BallUncheckedUpdateInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -496,6 +512,7 @@ export type BallCreateManyInput = {
   isWicket?: boolean
   wicketType?: string | null
   isLegal?: boolean
+  commentary?: string | null
   createdAt?: Date | string
 }
 
@@ -513,6 +530,7 @@ export type BallUpdateManyMutationInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -531,6 +549,7 @@ export type BallUncheckedUpdateManyInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -564,6 +583,7 @@ export type BallCountOrderByAggregateInput = {
   isWicket?: Prisma.SortOrder
   wicketType?: Prisma.SortOrder
   isLegal?: Prisma.SortOrder
+  commentary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -592,6 +612,7 @@ export type BallMaxOrderByAggregateInput = {
   isWicket?: Prisma.SortOrder
   wicketType?: Prisma.SortOrder
   isLegal?: Prisma.SortOrder
+  commentary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -610,6 +631,7 @@ export type BallMinOrderByAggregateInput = {
   isWicket?: Prisma.SortOrder
   wicketType?: Prisma.SortOrder
   isLegal?: Prisma.SortOrder
+  commentary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -695,6 +717,7 @@ export type BallCreateWithoutMatchInput = {
   isWicket?: boolean
   wicketType?: string | null
   isLegal?: boolean
+  commentary?: string | null
   createdAt?: Date | string
 }
 
@@ -712,6 +735,7 @@ export type BallUncheckedCreateWithoutMatchInput = {
   isWicket?: boolean
   wicketType?: string | null
   isLegal?: boolean
+  commentary?: string | null
   createdAt?: Date | string
 }
 
@@ -759,6 +783,7 @@ export type BallScalarWhereInput = {
   isWicket?: Prisma.BoolFilter<"Ball"> | boolean
   wicketType?: Prisma.StringNullableFilter<"Ball"> | string | null
   isLegal?: Prisma.BoolFilter<"Ball"> | boolean
+  commentary?: Prisma.StringNullableFilter<"Ball"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Ball"> | Date | string
 }
 
@@ -776,6 +801,7 @@ export type BallCreateManyMatchInput = {
   isWicket?: boolean
   wicketType?: string | null
   isLegal?: boolean
+  commentary?: string | null
   createdAt?: Date | string
 }
 
@@ -793,6 +819,7 @@ export type BallUpdateWithoutMatchInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -810,6 +837,7 @@ export type BallUncheckedUpdateWithoutMatchInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -827,6 +855,7 @@ export type BallUncheckedUpdateManyWithoutMatchInput = {
   isWicket?: Prisma.BoolFieldUpdateOperationsInput | boolean
   wicketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isLegal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commentary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -847,6 +876,7 @@ export type BallSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isWicket?: boolean
   wicketType?: boolean
   isLegal?: boolean
+  commentary?: boolean
   createdAt?: boolean
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ball"]>
@@ -866,6 +896,7 @@ export type BallSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isWicket?: boolean
   wicketType?: boolean
   isLegal?: boolean
+  commentary?: boolean
   createdAt?: boolean
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ball"]>
@@ -885,6 +916,7 @@ export type BallSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isWicket?: boolean
   wicketType?: boolean
   isLegal?: boolean
+  commentary?: boolean
   createdAt?: boolean
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ball"]>
@@ -904,10 +936,11 @@ export type BallSelectScalar = {
   isWicket?: boolean
   wicketType?: boolean
   isLegal?: boolean
+  commentary?: boolean
   createdAt?: boolean
 }
 
-export type BallOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "matchId" | "seq" | "innings" | "over" | "ballInOver" | "batsman" | "bowler" | "batsmanRuns" | "extraRuns" | "totalRuns" | "isWicket" | "wicketType" | "isLegal" | "createdAt", ExtArgs["result"]["ball"]>
+export type BallOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "matchId" | "seq" | "innings" | "over" | "ballInOver" | "batsman" | "bowler" | "batsmanRuns" | "extraRuns" | "totalRuns" | "isWicket" | "wicketType" | "isLegal" | "commentary" | "createdAt", ExtArgs["result"]["ball"]>
 export type BallInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
 }
@@ -938,6 +971,7 @@ export type $BallPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isWicket: boolean
     wicketType: string | null
     isLegal: boolean
+    commentary: string | null
     createdAt: Date
   }, ExtArgs["result"]["ball"]>
   composites: {}
@@ -1377,6 +1411,7 @@ export interface BallFieldRefs {
   readonly isWicket: Prisma.FieldRef<"Ball", 'Boolean'>
   readonly wicketType: Prisma.FieldRef<"Ball", 'String'>
   readonly isLegal: Prisma.FieldRef<"Ball", 'Boolean'>
+  readonly commentary: Prisma.FieldRef<"Ball", 'String'>
   readonly createdAt: Prisma.FieldRef<"Ball", 'DateTime'>
 }
     

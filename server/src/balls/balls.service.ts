@@ -9,11 +9,17 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BallsGateway } from './balls.gateway.js';
 import { PredictionsService } from '../predictions/predictions.service.js';
+import { AiService } from '../ai/ai.service.js';
 
 @Injectable()
 export class BallsService implements OnModuleInit, OnModuleDestroy {
   private timer: ReturnType<typeof setInterval> | undefined;
   private isGenerating = false;
+
+  // Gemini request control
+  private lastCommentaryRequest = 0;
+  private commentaryInProgress = false;
+  private readonly COMMENTARY_INTERVAL = 15_000;
 
   private readonly logger = new Logger(BallsService.name);
   private readonly MAX_OVERS = 20;
@@ -23,6 +29,7 @@ export class BallsService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly ballsGateway: BallsGateway,
     private readonly predictionsService: PredictionsService,
+    private readonly aiService: AiService,
   ) {}
 
   onModuleInit() {
@@ -82,11 +89,12 @@ export class BallsService implements OnModuleInit, OnModuleDestroy {
 
       const innings = firstInningsFinished ? 2 : 1;
 
-      const inningsBalls = innings === 1
-        ? firstInningsBalls
-        : await this.prisma.ball.findMany({
-            where: { matchId, innings: 2 },
-          });
+      const inningsBalls =
+        innings === 1
+          ? firstInningsBalls
+          : await this.prisma.ball.findMany({
+              where: { matchId, innings: 2 },
+            });
 
       const legalBallCount = inningsBalls.filter(
         ball => ball.isLegal,
@@ -108,7 +116,6 @@ export class BallsService implements OnModuleInit, OnModuleDestroy {
 
       const target = firstRuns + 1;
 
-      // Check whether the current innings has already finished.
       const inningsFinished =
         legalBallCount >= this.MAX_OVERS * 6 ||
         wicketCount >= this.MAX_WICKETS ||
@@ -160,7 +167,11 @@ export class BallsService implements OnModuleInit, OnModuleDestroy {
         },
       });
 
+      // Broadcast ball immediately.
       this.ballsGateway.broadcastBall(matchId, ball);
+
+      // Generate commentary without blocking the simulator.
+      void this.generateAndBroadcastCommentary(matchId, ball);
 
       const updatedRuns = currentRuns + ball.totalRuns;
       const updatedWickets = wicketCount + (isWicket ? 1 : 0);
@@ -212,6 +223,123 @@ export class BallsService implements OnModuleInit, OnModuleDestroy {
       this.isGenerating = false;
     }
   }
+
+  
+private async generateAndBroadcastCommentary(
+  matchId: string,
+  ball: {
+    id: string;
+    seq: number;
+    innings: number;
+    over: number;
+    ballInOver: number;
+    batsman: string;
+    bowler: string;
+    batsmanRuns: number;
+    totalRuns: number;
+    isWicket: boolean;
+    wicketType: string | null;
+  },
+) {
+  // First save fallback commentary for every delivery.
+  const fallback = this.generateFallbackCommentary(ball);
+
+  try {
+    const fallbackBall = await this.prisma.ball.update({
+      where: { id: ball.id },
+      data: { commentary: fallback },
+    });
+
+    this.ballsGateway.broadcastCommentary(matchId, fallbackBall);
+
+    this.logger.log(
+      `Fallback commentary saved for ball #${ball.seq}`,
+    );
+  } catch (error) {
+    this.logger.error(
+      `Fallback commentary failed for ball #${ball.seq}`,
+      error,
+    );
+    return;
+  }
+
+  // Avoid overlapping Gemini requests.
+  if (this.commentaryInProgress) return;
+
+  const now = Date.now();
+
+  // Maximum one Gemini request every 15 seconds.
+  if (
+    now - this.lastCommentaryRequest <
+    this.COMMENTARY_INTERVAL
+  ) {
+    return;
+  }
+
+  this.lastCommentaryRequest = now;
+  this.commentaryInProgress = true;
+
+  try {
+    const commentary =
+      await this.aiService.generateCommentary(ball);
+
+    if (!commentary) return;
+
+    const updatedBall = await this.prisma.ball.update({
+      where: { id: ball.id },
+      data: { commentary },
+    });
+
+    this.ballsGateway.broadcastCommentary(matchId, updatedBall);
+
+    this.logger.log(
+      `AI commentary generated for ball #${ball.seq}`,
+    );
+  } catch (error) {
+    this.logger.error(
+      `AI commentary failed for ball #${ball.seq}; fallback retained`,
+      error,
+    );
+  } finally {
+    this.commentaryInProgress = false;
+  }
+}
+
+private generateFallbackCommentary(ball: {
+    innings: number;
+    over: number;
+    ballInOver: number;
+    batsman: string;
+    bowler: string;
+    batsmanRuns: number;
+    totalRuns: number;
+    isWicket: boolean;
+  }): string {
+    const over = `${ball.over + 1}.${ball.ballInOver}`;
+
+    if (ball.isWicket) {
+      return `WICKET! ${ball.bowler} dismisses ${ball.batsman} at ${over}. A crucial breakthrough!`;
+    }
+
+    if (ball.totalRuns === 6) {
+      return `SIX! ${ball.batsman} launches the ball over the boundary at ${over}.`;
+    }
+
+    if (ball.totalRuns === 4) {
+      return `FOUR! ${ball.batsman} finds the boundary with a brilliant shot at ${over}.`;
+    }
+
+    if (ball.totalRuns > ball.batsmanRuns) {
+      return `Extras added! ${ball.totalRuns} run(s) come from the delivery at ${over}.`;
+    }
+
+    if (ball.totalRuns === 0) {
+      return `Dot ball! ${ball.bowler} keeps ${ball.batsman} scoreless at ${over}.`;
+    }
+
+    return `${ball.batsman} takes ${ball.totalRuns} run(s) off ${ball.bowler} at ${over}.`;
+  }
+
 
   async getBalls(matchId: string, since = 0) {
     return this.prisma.ball.findMany({

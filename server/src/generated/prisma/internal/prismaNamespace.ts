@@ -872,6 +872,7 @@ export const BallScalarFieldEnum = {
   isWicket: 'isWicket',
   wicketType: 'wicketType',
   isLegal: 'isLegal',
+  commentary: 'commentary',
   createdAt: 'createdAt'
 } as const
 
@@ -882,6 +883,7 @@ export const PredictionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   matchId: 'matchId',
+  externalMatchId: 'externalMatchId',
   innings: 'innings',
   over: 'over',
   bucket: 'bucket',
@@ -896,6 +898,7 @@ export const ChatMessageScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   matchId: 'matchId',
+  externalMatchId: 'externalMatchId',
   text: 'text',
   createdAt: 'createdAt'
 } as const

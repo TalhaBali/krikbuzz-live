@@ -42,6 +42,7 @@ export type PredictionMinAggregateOutputType = {
   id: string | null
   userId: string | null
   matchId: string | null
+  externalMatchId: string | null
   innings: number | null
   over: number | null
   bucket: $Enums.PredictionBucket | null
@@ -53,6 +54,7 @@ export type PredictionMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   matchId: string | null
+  externalMatchId: string | null
   innings: number | null
   over: number | null
   bucket: $Enums.PredictionBucket | null
@@ -64,6 +66,7 @@ export type PredictionCountAggregateOutputType = {
   id: number
   userId: number
   matchId: number
+  externalMatchId: number
   innings: number
   over: number
   bucket: number
@@ -89,6 +92,7 @@ export type PredictionMinAggregateInputType = {
   id?: true
   userId?: true
   matchId?: true
+  externalMatchId?: true
   innings?: true
   over?: true
   bucket?: true
@@ -100,6 +104,7 @@ export type PredictionMaxAggregateInputType = {
   id?: true
   userId?: true
   matchId?: true
+  externalMatchId?: true
   innings?: true
   over?: true
   bucket?: true
@@ -111,6 +116,7 @@ export type PredictionCountAggregateInputType = {
   id?: true
   userId?: true
   matchId?: true
+  externalMatchId?: true
   innings?: true
   over?: true
   bucket?: true
@@ -208,7 +214,8 @@ export type PredictionGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 export type PredictionGroupByOutputType = {
   id: string
   userId: string
-  matchId: string
+  matchId: string | null
+  externalMatchId: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -242,20 +249,22 @@ export type PredictionWhereInput = {
   NOT?: Prisma.PredictionWhereInput | Prisma.PredictionWhereInput[]
   id?: Prisma.StringFilter<"Prediction"> | string
   userId?: Prisma.StringFilter<"Prediction"> | string
-  matchId?: Prisma.StringFilter<"Prediction"> | string
+  matchId?: Prisma.StringNullableFilter<"Prediction"> | string | null
+  externalMatchId?: Prisma.StringNullableFilter<"Prediction"> | string | null
   innings?: Prisma.IntFilter<"Prediction"> | number
   over?: Prisma.IntFilter<"Prediction"> | number
   bucket?: Prisma.EnumPredictionBucketFilter<"Prediction"> | $Enums.PredictionBucket
   points?: Prisma.IntFilter<"Prediction"> | number
   createdAt?: Prisma.DateTimeFilter<"Prediction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
+  match?: Prisma.XOR<Prisma.MatchNullableScalarRelationFilter, Prisma.MatchWhereInput> | null
 }
 
 export type PredictionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  matchId?: Prisma.SortOrder
+  matchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   innings?: Prisma.SortOrder
   over?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
@@ -268,24 +277,27 @@ export type PredictionOrderByWithRelationInput = {
 export type PredictionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId_matchId_innings_over?: Prisma.PredictionUserIdMatchIdInningsOverCompoundUniqueInput
+  userId_externalMatchId_innings_over?: Prisma.PredictionUserIdExternalMatchIdInningsOverCompoundUniqueInput
   AND?: Prisma.PredictionWhereInput | Prisma.PredictionWhereInput[]
   OR?: Prisma.PredictionWhereInput[]
   NOT?: Prisma.PredictionWhereInput | Prisma.PredictionWhereInput[]
   userId?: Prisma.StringFilter<"Prediction"> | string
-  matchId?: Prisma.StringFilter<"Prediction"> | string
+  matchId?: Prisma.StringNullableFilter<"Prediction"> | string | null
+  externalMatchId?: Prisma.StringNullableFilter<"Prediction"> | string | null
   innings?: Prisma.IntFilter<"Prediction"> | number
   over?: Prisma.IntFilter<"Prediction"> | number
   bucket?: Prisma.EnumPredictionBucketFilter<"Prediction"> | $Enums.PredictionBucket
   points?: Prisma.IntFilter<"Prediction"> | number
   createdAt?: Prisma.DateTimeFilter<"Prediction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  match?: Prisma.XOR<Prisma.MatchScalarRelationFilter, Prisma.MatchWhereInput>
-}, "id" | "userId_matchId_innings_over">
+  match?: Prisma.XOR<Prisma.MatchNullableScalarRelationFilter, Prisma.MatchWhereInput> | null
+}, "id" | "userId_matchId_innings_over" | "userId_externalMatchId_innings_over">
 
 export type PredictionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  matchId?: Prisma.SortOrder
+  matchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   innings?: Prisma.SortOrder
   over?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
@@ -304,7 +316,8 @@ export type PredictionScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PredictionScalarWhereWithAggregatesInput | Prisma.PredictionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Prediction"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Prediction"> | string
-  matchId?: Prisma.StringWithAggregatesFilter<"Prediction"> | string
+  matchId?: Prisma.StringNullableWithAggregatesFilter<"Prediction"> | string | null
+  externalMatchId?: Prisma.StringNullableWithAggregatesFilter<"Prediction"> | string | null
   innings?: Prisma.IntWithAggregatesFilter<"Prediction"> | number
   over?: Prisma.IntWithAggregatesFilter<"Prediction"> | number
   bucket?: Prisma.EnumPredictionBucketWithAggregatesFilter<"Prediction"> | $Enums.PredictionBucket
@@ -314,19 +327,21 @@ export type PredictionScalarWhereWithAggregatesInput = {
 
 export type PredictionCreateInput = {
   id?: string
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
   points?: number
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPredictionsInput
-  match: Prisma.MatchCreateNestedOneWithoutPredictionsInput
+  match?: Prisma.MatchCreateNestedOneWithoutPredictionsInput
 }
 
 export type PredictionUncheckedCreateInput = {
   id?: string
   userId: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -336,19 +351,21 @@ export type PredictionUncheckedCreateInput = {
 
 export type PredictionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
   points?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPredictionsNestedInput
-  match?: Prisma.MatchUpdateOneRequiredWithoutPredictionsNestedInput
+  match?: Prisma.MatchUpdateOneWithoutPredictionsNestedInput
 }
 
 export type PredictionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -359,7 +376,8 @@ export type PredictionUncheckedUpdateInput = {
 export type PredictionCreateManyInput = {
   id?: string
   userId: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -369,6 +387,7 @@ export type PredictionCreateManyInput = {
 
 export type PredictionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -379,7 +398,8 @@ export type PredictionUpdateManyMutationInput = {
 export type PredictionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -404,10 +424,18 @@ export type PredictionUserIdMatchIdInningsOverCompoundUniqueInput = {
   over: number
 }
 
+export type PredictionUserIdExternalMatchIdInningsOverCompoundUniqueInput = {
+  userId: string
+  externalMatchId: string
+  innings: number
+  over: number
+}
+
 export type PredictionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   matchId?: Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrder
   innings?: Prisma.SortOrder
   over?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
@@ -425,6 +453,7 @@ export type PredictionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   matchId?: Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrder
   innings?: Prisma.SortOrder
   over?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
@@ -436,6 +465,7 @@ export type PredictionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   matchId?: Prisma.SortOrder
+  externalMatchId?: Prisma.SortOrder
   innings?: Prisma.SortOrder
   over?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
@@ -539,17 +569,19 @@ export type EnumPredictionBucketFieldUpdateOperationsInput = {
 
 export type PredictionCreateWithoutUserInput = {
   id?: string
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
   points?: number
   createdAt?: Date | string
-  match: Prisma.MatchCreateNestedOneWithoutPredictionsInput
+  match?: Prisma.MatchCreateNestedOneWithoutPredictionsInput
 }
 
 export type PredictionUncheckedCreateWithoutUserInput = {
   id?: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -589,7 +621,8 @@ export type PredictionScalarWhereInput = {
   NOT?: Prisma.PredictionScalarWhereInput | Prisma.PredictionScalarWhereInput[]
   id?: Prisma.StringFilter<"Prediction"> | string
   userId?: Prisma.StringFilter<"Prediction"> | string
-  matchId?: Prisma.StringFilter<"Prediction"> | string
+  matchId?: Prisma.StringNullableFilter<"Prediction"> | string | null
+  externalMatchId?: Prisma.StringNullableFilter<"Prediction"> | string | null
   innings?: Prisma.IntFilter<"Prediction"> | number
   over?: Prisma.IntFilter<"Prediction"> | number
   bucket?: Prisma.EnumPredictionBucketFilter<"Prediction"> | $Enums.PredictionBucket
@@ -599,6 +632,7 @@ export type PredictionScalarWhereInput = {
 
 export type PredictionCreateWithoutMatchInput = {
   id?: string
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -610,6 +644,7 @@ export type PredictionCreateWithoutMatchInput = {
 export type PredictionUncheckedCreateWithoutMatchInput = {
   id?: string
   userId: string
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -645,7 +680,8 @@ export type PredictionUpdateManyWithWhereWithoutMatchInput = {
 
 export type PredictionCreateManyUserInput = {
   id?: string
-  matchId: string
+  matchId?: string | null
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -655,17 +691,19 @@ export type PredictionCreateManyUserInput = {
 
 export type PredictionUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
   points?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  match?: Prisma.MatchUpdateOneRequiredWithoutPredictionsNestedInput
+  match?: Prisma.MatchUpdateOneWithoutPredictionsNestedInput
 }
 
 export type PredictionUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -675,7 +713,8 @@ export type PredictionUncheckedUpdateWithoutUserInput = {
 
 export type PredictionUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  matchId?: Prisma.StringFieldUpdateOperationsInput | string
+  matchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -686,6 +725,7 @@ export type PredictionUncheckedUpdateManyWithoutUserInput = {
 export type PredictionCreateManyMatchInput = {
   id?: string
   userId: string
+  externalMatchId?: string | null
   innings: number
   over: number
   bucket: $Enums.PredictionBucket
@@ -695,6 +735,7 @@ export type PredictionCreateManyMatchInput = {
 
 export type PredictionUpdateWithoutMatchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -706,6 +747,7 @@ export type PredictionUpdateWithoutMatchInput = {
 export type PredictionUncheckedUpdateWithoutMatchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -716,6 +758,7 @@ export type PredictionUncheckedUpdateWithoutMatchInput = {
 export type PredictionUncheckedUpdateManyWithoutMatchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  externalMatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   innings?: Prisma.IntFieldUpdateOperationsInput | number
   over?: Prisma.IntFieldUpdateOperationsInput | number
   bucket?: Prisma.EnumPredictionBucketFieldUpdateOperationsInput | $Enums.PredictionBucket
@@ -729,45 +772,49 @@ export type PredictionSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   innings?: boolean
   over?: boolean
   bucket?: boolean
   points?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.Prediction$matchArgs<ExtArgs>
 }, ExtArgs["result"]["prediction"]>
 
 export type PredictionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   innings?: boolean
   over?: boolean
   bucket?: boolean
   points?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.Prediction$matchArgs<ExtArgs>
 }, ExtArgs["result"]["prediction"]>
 
 export type PredictionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   innings?: boolean
   over?: boolean
   bucket?: boolean
   points?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.Prediction$matchArgs<ExtArgs>
 }, ExtArgs["result"]["prediction"]>
 
 export type PredictionSelectScalar = {
   id?: boolean
   userId?: boolean
   matchId?: boolean
+  externalMatchId?: boolean
   innings?: boolean
   over?: boolean
   bucket?: boolean
@@ -775,30 +822,31 @@ export type PredictionSelectScalar = {
   createdAt?: boolean
 }
 
-export type PredictionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "matchId" | "innings" | "over" | "bucket" | "points" | "createdAt", ExtArgs["result"]["prediction"]>
+export type PredictionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "matchId" | "externalMatchId" | "innings" | "over" | "bucket" | "points" | "createdAt", ExtArgs["result"]["prediction"]>
 export type PredictionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.Prediction$matchArgs<ExtArgs>
 }
 export type PredictionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.Prediction$matchArgs<ExtArgs>
 }
 export type PredictionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  match?: boolean | Prisma.MatchDefaultArgs<ExtArgs>
+  match?: boolean | Prisma.Prediction$matchArgs<ExtArgs>
 }
 
 export type $PredictionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Prediction"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    match: Prisma.$MatchPayload<ExtArgs>
+    match: Prisma.$MatchPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    matchId: string
+    matchId: string | null
+    externalMatchId: string | null
     innings: number
     over: number
     bucket: $Enums.PredictionBucket
@@ -1199,7 +1247,7 @@ readonly fields: PredictionFieldRefs;
 export interface Prisma__PredictionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  match<T extends Prisma.MatchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MatchDefaultArgs<ExtArgs>>): Prisma.Prisma__MatchClient<runtime.Types.Result.GetResult<Prisma.$MatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  match<T extends Prisma.Prediction$matchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prediction$matchArgs<ExtArgs>>): Prisma.Prisma__MatchClient<runtime.Types.Result.GetResult<Prisma.$MatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1232,6 +1280,7 @@ export interface PredictionFieldRefs {
   readonly id: Prisma.FieldRef<"Prediction", 'String'>
   readonly userId: Prisma.FieldRef<"Prediction", 'String'>
   readonly matchId: Prisma.FieldRef<"Prediction", 'String'>
+  readonly externalMatchId: Prisma.FieldRef<"Prediction", 'String'>
   readonly innings: Prisma.FieldRef<"Prediction", 'Int'>
   readonly over: Prisma.FieldRef<"Prediction", 'Int'>
   readonly bucket: Prisma.FieldRef<"Prediction", 'PredictionBucket'>
@@ -1635,6 +1684,25 @@ export type PredictionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Predictions to delete.
    */
   limit?: number
+}
+
+/**
+ * Prediction.match
+ */
+export type Prediction$matchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Match
+   */
+  select?: Prisma.MatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Match
+   */
+  omit?: Prisma.MatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MatchInclude<ExtArgs> | null
+  where?: Prisma.MatchWhereInput
 }
 
 /**

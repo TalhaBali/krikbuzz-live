@@ -77,6 +77,7 @@ model Ball {
   isWicket    Boolean  @default(false)
   wicketType  String?
   isLegal     Boolean  @default(true)
+  commentary  String?
 
   createdAt   DateTime @default(now())
 
@@ -86,32 +87,39 @@ model Ball {
   @@index([matchId, innings, over])
 }
 
-model Prediction {
-  id        String           @id @default(uuid())
-  userId    String
-  matchId   String
-  innings   Int
-  over      Int
-  bucket    PredictionBucket
-  points    Int              @default(0)
-  createdAt DateTime         @default(now())
 
-  user  User  @relation(fields: [userId], references: [id])
-  match Match @relation(fields: [matchId], references: [id])
+model Prediction {
+  id              String           @id @default(uuid())
+  userId          String
+  matchId         String?
+  externalMatchId String?
+  innings         Int
+  over            Int
+  bucket          PredictionBucket
+  points          Int              @default(0)
+  createdAt       DateTime         @default(now())
+
+  user  User   @relation(fields: [userId], references: [id])
+  match Match? @relation(fields: [matchId], references: [id])
 
   @@unique([userId, matchId, innings, over])
+  @@unique([userId, externalMatchId, innings, over])
   @@index([matchId, innings, over])
+  @@index([externalMatchId, innings, over])
 }
 
-model ChatMessage {
-  id        String   @id @default(uuid())
-  userId    String
-  matchId   String
-  text      String
-  createdAt DateTime @default(now())
 
-  user  User  @relation(fields: [userId], references: [id])
-  match Match @relation(fields: [matchId], references: [id])
+model ChatMessage {
+  id              String   @id @default(uuid())
+  userId          String
+  matchId         String?
+  externalMatchId String?
+  text            String
+  createdAt       DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id])
+  match Match? @relation(fields: [matchId], references: [id])
 
   @@index([matchId, createdAt])
+  @@index([externalMatchId, createdAt])
 }
