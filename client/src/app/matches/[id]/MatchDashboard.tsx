@@ -900,7 +900,7 @@ export default function MatchDashboard({
 
         {/* ASK MATCH AI */}
         <section className="mt-7 overflow-hidden rounded-2xl border border-emerald-400/20 bg-[#101827]">
-          <div className="border-b border-white/10 bg-emerald-400/[0.06] p-5">
+          <div className="border-b border-white/10 bg-emerald-400/6 p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400 text-lg font-black text-[#08111d]">
                 AI
@@ -948,7 +948,7 @@ export default function MatchDashboard({
             )}
 
             {asking && (
-              <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-4">
+              <div className="flex items-center gap-3 rounded-xl bg-white/4 p-4">
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
                 <p className="text-sm text-slate-400">
                   AI is analysing the match...
@@ -963,7 +963,7 @@ export default function MatchDashboard({
             )}
 
             {askAnswer && (
-              <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4">
+              <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/6 p-4">
                 <p className="mb-2 text-xs font-bold tracking-widest text-emerald-400">
                   KRIKBUZZ AI RESPONSE
                 </p>
