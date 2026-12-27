@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 
-const API = 'http://localhost:3001';
+const API = process.env.NEXT_PUBLIC_API_URL!;
 
 interface InningsScore {
   runs: number;
@@ -221,7 +221,7 @@ function MatchSection({
       </div>
 
       {matches.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-7 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/2 p-7 text-center text-sm text-slate-500">
           {emptyText}
         </div>
       ) : (
